@@ -26,6 +26,24 @@ export function JournalProfilePage() {
   const [savingLessonId, setSavingLessonId] = useState<string | null>(null);
   const [savedLessonId, setSavedLessonId] = useState<string | null>(null);
 
+  const savedPrayersText = progress?.lessonNotes?.["inspirations-log"] ?? "";
+  const [prayerDraft, setPrayerDraft] = useState("");
+  const [savingPrayer, setSavingPrayer] = useState(false);
+  const [prayerSaved, setPrayerSaved] = useState(false);
+
+  useEffect(() => {
+    setPrayerDraft(savedPrayersText);
+  }, [savedPrayersText]);
+
+  const handleSavePrayers = async () => {
+    if (!user) return;
+    setSavingPrayer(true);
+    await saveLessonNote("inspirations-log", prayerDraft);
+    setSavingPrayer(false);
+    setPrayerSaved(true);
+    window.setTimeout(() => setPrayerSaved(false), 2200);
+  };
+
   useEffect(() => {
     if (profile) {
       setDisplayNameDraft(profile.displayName || "");
@@ -49,11 +67,15 @@ export function JournalProfilePage() {
   }, [progress?.lessonNotes]);
 
   useEffect(() => {
-    const initial: Record<string, string> = {};
-    savedEntries.forEach(({ lesson, note }) => {
-      initial[lesson.id] = note;
+    setNoteEdits((prev) => {
+      const next = { ...prev };
+      savedEntries.forEach(({ lesson, note }) => {
+        if (next[lesson.id] === undefined) {
+          next[lesson.id] = note;
+        }
+      });
+      return next;
     });
-    setNoteEdits(initial);
   }, [savedEntries]);
 
   const handleSaveProfile = async (e: FormEvent) => {
@@ -207,6 +229,43 @@ export function JournalProfilePage() {
             <div className="flex items-center gap-2 text-sm font-semibold text-ink">
               <BookOpen className="w-4 h-4 text-accent" />
               <span>Saved Reflection Notes ({savedEntries.length})</span>
+            </div>
+          </div>
+
+          {/* Saved Prayers & Inspirations Card */}
+          <div className="p-4 rounded-xl bg-surface border border-border space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <div className="font-mono text-[11px] uppercase tracking-wider text-accent">
+                  Spiritual Inspirations
+                </div>
+                <h2 className="font-serif text-lg text-ink">
+                  Saved Prayers &amp; Reflections
+                </h2>
+              </div>
+              {prayerSaved && (
+                <span className="text-xs text-accent font-medium">Saved</span>
+              )}
+            </div>
+
+            <textarea
+              rows={5}
+              value={prayerDraft}
+              onChange={(e) => setPrayerDraft(e.target.value)}
+              placeholder="Saved prayers from Spiritual Inspirations or personal prayers to Jesus appear here…"
+              className="w-full p-3 text-sm rounded-xl border border-border bg-white focus:outline-none focus:ring-2 focus:ring-accent/25 focus:border-accent"
+            />
+
+            <div className="flex justify-end">
+              <button
+                type="button"
+                disabled={savingPrayer}
+                onClick={handleSavePrayers}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-accent text-white text-xs font-medium hover:opacity-95 disabled:opacity-50 transition cursor-pointer"
+              >
+                <Save className="w-3.5 h-3.5" />
+                <span>{savingPrayer ? "Saving…" : "Save Prayers"}</span>
+              </button>
             </div>
           </div>
 
