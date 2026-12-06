@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import { Compass, ArrowRight, AlertCircle, Sparkles } from "lucide-react";
+import { ArrowRight, AlertCircle, Sparkles } from "lucide-react";
 import { useAuth } from "./AuthContext";
+import { BrandLogo } from "../../components/ui/BrandLogo";
 
 export function LoginPage() {
   const [mode, setMode] = useState<"signin" | "signup">("signin");
@@ -44,9 +45,15 @@ export function LoginPage() {
     <div className="min-h-screen grid lg:grid-cols-2 bg-surface">
       {/* Left Editorial Panel */}
       <div className="hidden lg:flex flex-col justify-between p-12 bg-accent text-white">
-        <div className="flex items-center gap-2.5 text-sm font-medium tracking-wide uppercase text-white/85">
-          <Compass className="w-4 h-4" />
-          <span>Peer-SST Training Studio</span>
+        <div className="flex items-center gap-3">
+          <img
+            src="/Peer-SST.jpg"
+            alt="Peer-SST logo"
+            className="w-64 h-64 rounded-xl object-cover border border-white/25 bg-white shrink-0"
+          />
+          <span className="text-sm font-medium tracking-wide uppercase text-white/90">
+            Peer-SST Training Studio
+          </span>
         </div>
 
         <div className="max-w-md space-y-5">
@@ -60,7 +67,7 @@ export function LoginPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2 text-xs text-white/70">
+        <div className="flex items-center gap-2 text-xs text-white/75">
           <Sparkles className="w-3.5 h-3.5" />
           <span>12-Week Curriculum · Practice Quizzes · Cohort Progress</span>
         </div>
@@ -69,9 +76,8 @@ export function LoginPage() {
       {/* Right Auth Form */}
       <div className="flex items-center justify-center p-6 sm:p-10">
         <div className="w-full max-w-md bg-surface-elevated border border-border rounded-2xl p-8 shadow-xs">
-          <div className="flex items-center gap-2 text-accent text-xs font-semibold uppercase tracking-wider mb-2 lg:hidden">
-            <Compass className="w-4 h-4" />
-            <span>Peer-SST</span>
+          <div className="mb-5 lg:hidden">
+            <BrandLogo size="md" showSubtitle />
           </div>
 
           <h1 className="font-serif text-3xl text-ink">
@@ -91,7 +97,7 @@ export function LoginPage() {
                 setMode("signin");
                 setError(null);
               }}
-              className={`py-2 text-xs font-medium rounded-lg transition ${
+              className={`py-2 text-xs font-medium rounded-lg transition cursor-pointer ${
                 mode === "signin"
                   ? "bg-surface-elevated text-ink shadow-2xs"
                   : "text-ink-muted hover:text-ink"
@@ -105,7 +111,7 @@ export function LoginPage() {
                 setMode("signup");
                 setError(null);
               }}
-              className={`py-2 text-xs font-medium rounded-lg transition ${
+              className={`py-2 text-xs font-medium rounded-lg transition cursor-pointer ${
                 mode === "signup"
                   ? "bg-surface-elevated text-ink shadow-2xs"
                   : "text-ink-muted hover:text-ink"

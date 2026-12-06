@@ -20,7 +20,7 @@ function DashboardHome() {
   const progressPercent =
     totalLessons > 0 ? Math.round((completedCount / totalLessons) * 100) : 0;
   const passedQuizzesCount = new Set(
-    (progress?.quizAttempts ?? []).filter((a) => a.passed).map((a) => a.quizId)
+    (progress?.quizAttempts ?? []).filter((a) => a.passed).map((a) => a.quizId),
   ).size;
 
   return (
@@ -43,7 +43,7 @@ function DashboardHome() {
 
       {/* Progress Stat Cards */}
       <div className="grid sm:grid-cols-3 gap-4">
-        <div className="bg-surface-elevated border border-border rounded-2xl p-5">
+        <div className="bg-surface-elevated border border-border  rounded-2xl p-5">
           <div className="text-xs text-ink-muted">Lessons Completed</div>
           <div className="font-serif text-3xl mt-1">
             {completedCount} / {totalLessons}
@@ -105,7 +105,8 @@ function DashboardHome() {
             </div>
             <h2 className="font-serif text-2xl">Practice Scenarios</h2>
             <p className="text-xs text-ink-muted">
-              Check your understanding with instant explanations and score tracking.
+              Check your understanding with instant explanations and score
+              tracking.
             </p>
           </div>
           <ArrowRight className="w-5 h-5 text-ink-muted group-hover:text-accent transition shrink-0" />
@@ -152,15 +153,15 @@ export function App() {
             }
           />
           <Route
-  path="/journal/*"
-  element={
-    <ProtectedRoute>
-      <AppShell>
-        <JournalProfilePage />
-      </AppShell>
-    </ProtectedRoute>
-  }
-/>
+            path="/journal/*"
+            element={
+              <ProtectedRoute>
+                <AppShell>
+                  <JournalProfilePage />
+                </AppShell>
+              </ProtectedRoute>
+            }
+          />
           <Route
             path="/admin/*"
             element={

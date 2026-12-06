@@ -11,7 +11,7 @@
   --color-ink-muted: #57534e;
   --color-accent: #2f5d50;
   --color-accent-soft: #e7f0ed;
-  --color-border: #e7e5e4;
+  --color-border: teal;
 }
 
 @layer base {
