@@ -8,10 +8,13 @@ interface WelcomeKioskProps {
 }
 
 export function WelcomeKiosk({
-  durationMs = 4500,
+  durationMs,
   quote = "Walking beside others with grace, stillness, and hope in Jesus.",
-  subline = "Peer-SST · 12-Week Peer Support Specialist Training",
+  subline = "Peer-SST · 12-Week Peer Support Specialist Training,",
 }: WelcomeKioskProps) {
+  const durationS = 10;
+  const resolvedDurationMs = durationMs ?? durationS * 1000;
+
   const [visible, setVisible] = useState(true);
   const [animateIn, setAnimateIn] = useState(false);
 
@@ -22,13 +25,13 @@ export function WelcomeKiosk({
 
     const timer = window.setTimeout(() => {
       setVisible(false);
-    }, durationMs);
+    }, resolvedDurationMs);
 
     return () => {
       cancelAnimationFrame(enterFrame);
       window.clearTimeout(timer);
     };
-  }, [durationMs]);
+  }, [resolvedDurationMs]);
 
   if (!visible) return null;
 
