@@ -5,18 +5,22 @@
   --font-serif: "Newsreader", Georgia, Cambria, "Times New Roman", serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-surface: #faf8f5;
-  --color-surface-elevated: #ffffff;
-  --color-ink: #1c1917;
-  --color-ink-muted: #57534e;
+ --color-surface: #a3cfc4;
+  --color-surface-elevated: #d8dddc;
+  --color-ink: #18181b;
+  --color-ink-muted: #4b5552;
   --color-accent: #2f5d50;
-  --color-accent-soft: #e7f0ed;
-  --color-border: teal;
+  --color-accent-soft: #dcebe7;
+  --color-border: #d4dad8;
 }
 
 @layer base {
+  html,
   body {
+    min-height: 100%;
     background-color: var(--color-surface);
+    background-image: linear-gradient(160deg, #f5fbf9 0%, #e6f2ef 52%, #d7eae5 100%);
+    background-attachment: fixed;
     color: var(--color-ink);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;

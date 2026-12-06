@@ -1,4 +1,13 @@
-import { BrowserRouter, Routes, Route, Navigate, Link } from "react-router-dom";
+import { useEffect, useState } from "react";
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Navigate,
+  Link,
+  useLocation,
+  useNavigate,
+} from "react-router-dom";
 import { BookOpen, ClipboardCheck, ArrowRight, Sparkles } from "lucide-react";
 import { AuthProvider, useAuth } from "./features/auth/AuthContext";
 import { ProtectedRoute } from "./features/auth/ProtectedRoute";
@@ -10,6 +19,29 @@ import { AdminPage } from "./features/admin/AdminPage";
 import { useStudentProgress } from "./features/curriculum/useStudentProgress";
 import { SEED_LESSONS } from "./data/curriculumSeed";
 import { JournalProfilePage } from "./features/journal/JournalProfilePage";
+import { WelcomeKiosk } from "./components/pwa/WelcomeKiosk";
+import { SpiritualInspirationsPage } from "./features/inspirations/SpiritualInspirationsPage";
+
+function PostLoginKioskGate() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const state = location.state as { justLoggedIn?: boolean } | null;
+  const [showKiosk, setShowKiosk] = useState(false);
+
+  useEffect(() => {
+    if (!state?.justLoggedIn) return;
+
+    setShowKiosk(true);
+    navigate(location.pathname + location.search, {
+      replace: true,
+      state: null,
+    });
+  }, [state?.justLoggedIn, location.pathname, location.search, navigate]);
+
+  if (!showKiosk) return null;
+
+  return <WelcomeKiosk durationMs={3500} />;
+}
 
 function DashboardHome() {
   const { profile } = useAuth();
@@ -25,7 +57,6 @@ function DashboardHome() {
 
   return (
     <div className="space-y-6">
-      {/* Signature Two-Tone Editorial Hero */}
       <section className="rounded-2xl bg-accent text-white p-7 sm:p-9 shadow-xs space-y-4">
         <div className="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-white/85">
           <Sparkles className="w-3.5 h-3.5" />
@@ -41,9 +72,8 @@ function DashboardHome() {
         </p>
       </section>
 
-      {/* Progress Stat Cards */}
       <div className="grid sm:grid-cols-3 gap-4">
-        <div className="bg-surface-elevated border border-border  rounded-2xl p-5">
+        <div className="bg-surface-elevated border border-border rounded-2xl p-5">
           <div className="text-xs text-ink-muted">Lessons Completed</div>
           <div className="font-serif text-3xl mt-1">
             {completedCount} / {totalLessons}
@@ -75,7 +105,6 @@ function DashboardHome() {
         </div>
       </div>
 
-      {/* Primary Action Cards */}
       <div className="grid sm:grid-cols-2 gap-4">
         <Link
           to="/curriculum"
@@ -120,6 +149,7 @@ export function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
+        <PostLoginKioskGate />
         <Routes>
           <Route path="/login" element={<LoginPage />} />
           <Route
@@ -158,6 +188,16 @@ export function App() {
               <ProtectedRoute>
                 <AppShell>
                   <JournalProfilePage />
+                </AppShell>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/inspirations/*"
+            element={
+              <ProtectedRoute>
+                <AppShell>
+                  <SpiritualInspirationsPage />
                 </AppShell>
               </ProtectedRoute>
             }

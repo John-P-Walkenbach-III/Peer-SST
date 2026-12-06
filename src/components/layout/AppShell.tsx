@@ -9,6 +9,7 @@ import {
   LogOut,
   Menu,
   X,
+  Sparkles,
 } from "lucide-react";
 import { useAuth } from "../../features/auth/AuthContext";
 import { BrandLogo } from "../ui/BrandLogo";
@@ -35,6 +36,7 @@ export function AppShell({ children }: AppShellProps) {
     { to: "/", label: "Dashboard", icon: LayoutDashboard, end: true },
     { to: "/curriculum", label: "12-Week Guide", icon: BookOpen, end: false },
     { to: "/quizzes", label: "Quizzes", icon: ClipboardCheck, end: false },
+    { to: "/inspirations", label: "Inspirations", icon: Sparkles, end: false },
     {
       to: "/journal",
       label: "Journal & Profile",

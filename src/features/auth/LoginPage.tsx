@@ -29,7 +29,10 @@ export function LoginPage() {
       } else {
         await signUp(email, password, displayName);
       }
-      navigate(redirectTo, { replace: true });
+      navigate(redirectTo, {
+        replace: true,
+        state: { justLoggedIn: true },
+      });
     } catch (err) {
       const message =
         err instanceof Error
@@ -49,7 +52,7 @@ export function LoginPage() {
           <img
             src="/Peer-SST.jpg"
             alt="Peer-SST logo"
-            className="w-64 h-64 rounded-xl object-cover border border-white/25 bg-white shrink-0"
+            className="w-24 h-24 rounded-2xl object-cover border border-white/25 bg-white shrink-0"
           />
           <span className="text-sm font-medium tracking-wide uppercase text-white/90">
             Peer-SST Training Studio
