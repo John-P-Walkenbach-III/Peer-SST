@@ -1,13 +1,14 @@
-import { useEffect, useState, useCallback } from "react";
-import { doc, onSnapshot, setDoc } from "firebase/firestore";
+import { useCallback, useEffect, useState } from "react";
+import { doc, onSnapshot, serverTimestamp, setDoc } from "firebase/firestore";
 import { db } from "../../lib/firebase";
 import { useAuth } from "../auth/AuthContext";
 import type { StudentProgress } from "../../types/training";
 
-const EMPTY_PROGRESS = (userId: string): StudentProgress => ({
+const emptyProgress = (userId: string): StudentProgress => ({
   userId,
   completedLessonIds: [],
   lessonNotes: {},
+  videoReflections: {},
   quizAttempts: [],
   updatedAt: Date.now(),
 });
@@ -29,15 +30,14 @@ export function useStudentProgress() {
       ref,
       (snap) => {
         if (snap.exists()) {
-          setProgress(snap.data() as StudentProgress);
+          setProgress({ ...emptyProgress(user.uid), ...snap.data() } as StudentProgress);
         } else {
-          setProgress(EMPTY_PROGRESS(user.uid));
+          setProgress(emptyProgress(user.uid));
         }
         setLoading(false);
       },
-      (err) => {
-        console.error("Progress subscription error:", err);
-        setProgress(EMPTY_PROGRESS(user.uid));
+      () => {
+        setProgress(emptyProgress(user.uid));
         setLoading(false);
       }
     );
@@ -48,14 +48,20 @@ export function useStudentProgress() {
   const saveProgress = useCallback(
     async (updater: (prev: StudentProgress) => StudentProgress) => {
       if (!user) return;
-      const base = progress ?? EMPTY_PROGRESS(user.uid);
-      const next: StudentProgress = {
-        ...updater(base),
-        userId: user.uid,
-        updatedAt: Date.now(),
-      };
+      const current = progress ?? emptyProgress(user.uid);
+      const next = updater(current);
       setProgress(next);
-      await setDoc(doc(db, "progress", user.uid), next, { merge: true });
+
+      await setDoc(
+        doc(db, "progress", user.uid),
+        {
+          ...next,
+          userId: user.uid,
+          updatedAt: Date.now(),
+          serverUpdatedAt: serverTimestamp(),
+        },
+        { merge: true }
+      );
     },
     [user, progress]
   );
@@ -69,7 +75,6 @@ export function useStudentProgress() {
           completedLessonIds: exists
             ? prev.completedLessonIds.filter((id) => id !== lessonId)
             : [...prev.completedLessonIds, lessonId],
-          lastAccessedLessonId: lessonId,
         };
       });
     },
@@ -81,10 +86,22 @@ export function useStudentProgress() {
       await saveProgress((prev) => ({
         ...prev,
         lessonNotes: {
-          ...prev.lessonNotes,
+          ...(prev.lessonNotes ?? {}),
           [lessonId]: note,
         },
-        lastAccessedLessonId: lessonId,
+      }));
+    },
+    [saveProgress]
+  );
+
+  const saveVideoReflection = useCallback(
+    async (videoId: string, reflection: string) => {
+      await saveProgress((prev) => ({
+        ...prev,
+        videoReflections: {
+          ...(prev.videoReflections ?? {}),
+          [videoId]: reflection,
+        },
       }));
     },
     [saveProgress]
@@ -93,8 +110,9 @@ export function useStudentProgress() {
   return {
     progress,
     loading,
+    saveProgress,
     toggleLessonComplete,
     saveLessonNote,
-    saveProgress,
+    saveVideoReflection,
   };
 }

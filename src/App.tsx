@@ -1,47 +1,17 @@
-import { useEffect, useState } from "react";
-import {
-  BrowserRouter,
-  Routes,
-  Route,
-  Navigate,
-  Link,
-  useLocation,
-  useNavigate,
-} from "react-router-dom";
-import { BookOpen, ClipboardCheck, ArrowRight, Sparkles } from "lucide-react";
+import { BrowserRouter, Routes, Route, Navigate, Link } from "react-router-dom";
+import { BookOpen, ClipboardCheck, ArrowRight, Sparkles, Video } from "lucide-react";
 import { AuthProvider, useAuth } from "./features/auth/AuthContext";
 import { ProtectedRoute } from "./features/auth/ProtectedRoute";
 import { LoginPage } from "./features/auth/LoginPage";
 import { AppShell } from "./components/layout/AppShell";
 import { CurriculumPage } from "./features/curriculum/CurriculumPage";
+import { VideosPage } from "./features/videos/VideosPage";
 import { QuizzesPage } from "./features/quizzes/QuizzesPage";
+import { JournalProfilePage } from "./features/journal/JournalProfilePage";
 import { AdminPage } from "./features/admin/AdminPage";
 import { useStudentProgress } from "./features/curriculum/useStudentProgress";
 import { SEED_LESSONS } from "./data/curriculumSeed";
-import { JournalProfilePage } from "./features/journal/JournalProfilePage";
-import { WelcomeKiosk } from "./components/pwa/WelcomeKiosk";
-import { SpiritualInspirationsPage } from "./features/inspirations/SpiritualInspirationsPage";
-
-function PostLoginKioskGate() {
-  const location = useLocation();
-  const navigate = useNavigate();
-  const state = location.state as { justLoggedIn?: boolean } | null;
-  const [showKiosk, setShowKiosk] = useState(false);
-
-  useEffect(() => {
-    if (!state?.justLoggedIn) return;
-
-    setShowKiosk(true);
-    navigate(location.pathname + location.search, {
-      replace: true,
-      state: null,
-    });
-  }, [state?.justLoggedIn, location.pathname, location.search, navigate]);
-
-  if (!showKiosk) return null;
-
-  return <WelcomeKiosk durationMs={3500} />;
-}
+import { MeetDeveloperPage } from "./features/developer/MeetDeveloperPage";
 
 function DashboardHome() {
   const { profile } = useAuth();
@@ -52,7 +22,7 @@ function DashboardHome() {
   const progressPercent =
     totalLessons > 0 ? Math.round((completedCount / totalLessons) * 100) : 0;
   const passedQuizzesCount = new Set(
-    (progress?.quizAttempts ?? []).filter((a) => a.passed).map((a) => a.quizId),
+    (progress?.quizAttempts ?? []).filter((a) => a.passed).map((a) => a.quizId)
   ).size;
 
   return (
@@ -67,8 +37,8 @@ function DashboardHome() {
         </h1>
         <p className="text-white/80 text-sm sm:text-base max-w-2xl leading-relaxed">
           Grounded peer support built for presence, mutuality, and wisdom. Read
-          weekly lessons, write reflections, and test scenario judgment at your
-          own pace.
+          weekly lessons, watch curated talks, write reflections, and test
+          scenario judgment at your own pace.
         </p>
       </section>
 
@@ -105,7 +75,7 @@ function DashboardHome() {
         </div>
       </div>
 
-      <div className="grid sm:grid-cols-2 gap-4">
+      <div className="grid sm:grid-cols-3 gap-4">
         <Link
           to="/curriculum"
           className="bg-surface-elevated border border-border rounded-2xl p-6 hover:border-accent/50 transition flex items-center justify-between group"
@@ -124,6 +94,23 @@ function DashboardHome() {
         </Link>
 
         <Link
+          to="/videos"
+          className="bg-surface-elevated border border-border rounded-2xl p-6 hover:border-accent/50 transition flex items-center justify-between group"
+        >
+          <div className="space-y-1">
+            <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-accent">
+              <Video className="w-4 h-4" />
+              <span>12-Week Talks</span>
+            </div>
+            <h2 className="font-serif text-2xl">Curated Videos</h2>
+            <p className="text-xs text-ink-muted">
+              Watch approved TED &amp; TEDx talks with peer &amp; Christ notes.
+            </p>
+          </div>
+          <ArrowRight className="w-5 h-5 text-ink-muted group-hover:text-accent transition shrink-0" />
+        </Link>
+
+        <Link
           to="/quizzes"
           className="bg-surface-elevated border border-border rounded-2xl p-6 hover:border-accent/50 transition flex items-center justify-between group"
         >
@@ -134,8 +121,7 @@ function DashboardHome() {
             </div>
             <h2 className="font-serif text-2xl">Practice Scenarios</h2>
             <p className="text-xs text-ink-muted">
-              Check your understanding with instant explanations and score
-              tracking.
+              Check your understanding with instant explanations and score tracking.
             </p>
           </div>
           <ArrowRight className="w-5 h-5 text-ink-muted group-hover:text-accent transition shrink-0" />
@@ -149,7 +135,6 @@ export function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
-        <PostLoginKioskGate />
         <Routes>
           <Route path="/login" element={<LoginPage />} />
           <Route
@@ -168,6 +153,16 @@ export function App() {
               <ProtectedRoute>
                 <AppShell>
                   <CurriculumPage />
+                </AppShell>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/videos/*"
+            element={
+              <ProtectedRoute>
+                <AppShell>
+                  <VideosPage />
                 </AppShell>
               </ProtectedRoute>
             }
@@ -193,11 +188,11 @@ export function App() {
             }
           />
           <Route
-            path="/inspirations/*"
+            path="/developer/*"
             element={
               <ProtectedRoute>
                 <AppShell>
-                  <SpiritualInspirationsPage />
+                  <MeetDeveloperPage />
                 </AppShell>
               </ProtectedRoute>
             }

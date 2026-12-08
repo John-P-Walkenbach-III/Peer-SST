@@ -1,4 +1,5 @@
 export type UserRole = "student" | "instructor" | "admin";
+
 export type MemberStatus = "active" | "graduated" | "quit";
 
 export interface UserProfile {
@@ -6,7 +7,7 @@ export interface UserProfile {
   email: string;
   displayName: string;
   role: UserRole;
-  memberStatus?: MemberStatus; // defaults to "active" if omitted
+  memberStatus?: MemberStatus;
   cohortId?: string;
   createdAt: number;
 }
@@ -25,7 +26,25 @@ export interface Lesson {
     reflectionPrompt?: string;
   }[];
   keyTakeaways: string[];
-  themeTags?: string[]; // Great place to tag spiritual/faith themes later
+  themeTags?: string[];
+}
+
+export interface CurriculumVideo {
+  id: string;
+  weekNumber: number; // 1..12
+  secondaryWeekNumber?: number; // e.g., Week 12 tie-in
+  order: number;
+  title: string;
+  speaker: string;
+  eventLabel: string;
+  durationLabel: string;
+  youtubeUrl: string;
+  youtubeId: string;
+  topicLabel: string;
+  summary: string;
+  peerFramingNote: string;
+  christCenteredNote: string;
+  reflectionPrompt: string;
 }
 
 export interface QuizQuestion {
@@ -49,6 +68,7 @@ export interface StudentProgress {
   userId: string;
   completedLessonIds: string[];
   lessonNotes: Record<string, string>;
+  videoReflections?: Record<string, string>;
   lastAccessedLessonId?: string;
   quizAttempts: {
     quizId: string;

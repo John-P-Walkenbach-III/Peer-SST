@@ -3,17 +3,19 @@ import { NavLink, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard,
   BookOpen,
+  Video,
   ClipboardCheck,
-  ShieldCheck,
   BadgeCheck,
+  ShieldCheck,
   LogOut,
   Menu,
   X,
-  Sparkles,
+  UserCheck
 } from "lucide-react";
 import { useAuth } from "../../features/auth/AuthContext";
 import { BrandLogo } from "../ui/BrandLogo";
 import { PwaStatusBanner } from "../pwa/PwaStatusBanner";
+
 
 interface AppShellProps {
   children: ReactNode;
@@ -32,21 +34,17 @@ export function AppShell({ children }: AppShellProps) {
     navigate("/login", { replace: true });
   };
 
-  const navItems = [
-    { to: "/", label: "Dashboard", icon: LayoutDashboard, end: true },
-    { to: "/curriculum", label: "12-Week Guide", icon: BookOpen, end: false },
-    { to: "/quizzes", label: "Quizzes", icon: ClipboardCheck, end: false },
-    { to: "/inspirations", label: "Inspirations", icon: Sparkles, end: false },
-    {
-      to: "/journal",
-      label: "Journal & Profile",
-      icon: BadgeCheck,
-      end: false,
-    },
-    ...(isAdminOrInstructor
-      ? [{ to: "/admin", label: "Admin Portal", icon: ShieldCheck, end: false }]
-      : []),
-  ];
+ const navItems = [
+  { to: "/", label: "Dashboard", icon: LayoutDashboard, end: true },
+  { to: "/curriculum", label: "12-Week Guide", icon: BookOpen, end: false },
+  { to: "/videos", label: "Videos", icon: Video, end: false },
+  { to: "/quizzes", label: "Quizzes", icon: ClipboardCheck, end: false },
+  { to: "/developer", label: "Meet the Builder", icon: UserCheck, end: false },
+  { to: "/journal", label: "Journal & Profile", icon: BadgeCheck, end: false },
+  ...(isAdminOrInstructor
+    ? [{ to: "/admin", label: "Admin Portal", icon: ShieldCheck, end: false }]
+    : []),
+];
 
   const renderNavLinks = () => (
     <nav className="space-y-1" aria-label="Primary navigation">
